@@ -4,56 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
+    <script src="utils.js"></script>
     <title>Emotional Health</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            color: #333;
-            margin: 0;
-            padding: 20px;
+        :root {
+            --accent: #4CAF50;
+            --accent-dark: #45a049;
+            --page-bg: #f4f4f4;
+            --card-max-width: 600px;
         }
         header {
-            text-align: center;
-            background-color: #4CAF50;
-            color: white;
             padding: 10px 0;
         }
-        h1 {
-            margin: 0;
-        }
-        main {
-            max-width: 600px;
-            margin: auto;
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
         textarea {
-            width: 100%;
             height: 100px;
-            padding: 10px;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-            margin-bottom: 10px;
             font-size: 16px;
             transition: border-color 0.3s;
         }
         textarea:focus {
-            border-color: #4CAF50;
+            border-color: var(--accent);
         }
-        button {
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: transform 0.3s, background-color 0.3s;
+        h2 {
+            border-bottom: none;
         }
         button:hover {
-            background-color: #45a049;
             transform: translateY(-3px);
         }
         #journal-log {
@@ -77,7 +51,7 @@
 <body>
     <header>
         <h1>Emotional Health</h1>
-        <a href="index.html" style="color: white; text-decoration: none;">Home</a>
+        <a href="index.html">Home</a>
     </header>
     <main>
         <h2>Journaling</h2>
@@ -148,17 +122,16 @@
             ];
 
             function saveJournal() {
-                const entry = document.getElementById('journal-entry').value.trim();
+                const entry = readTrimmedValue('journal-entry');
                 if (entry) {
                     journalEntries.push(entry);
-                    document.getElementById('journal-log').innerText = `Journal Entries: ${journalEntries.join(' - ')}`;
-                    document.getElementById('journal-entry').value = '';
+                    setText('journal-log', `Journal Entries: ${journalEntries.join(' - ')}`);
+                    clearValue('journal-entry');
                 }
             }
 
             function showRandomAffirmation() {
-                const randomIndex = Math.floor(Math.random() * affirmations.length);
-                document.getElementById('affirmation').innerText = affirmations[randomIndex];
+                showRandomItem('affirmation', affirmations);
             }
         </script>
     </main>

@@ -8,17 +8,30 @@ fetch('data.json')
         users = data.users;
     });
 
+function findUser(username) {
+    return users.find(u => u.username === username);
+}
+
 // Update user score
 function updateUserScore(username, points) {
-    const user = users.find(u => u.username === username);
+    const user = findUser(username);
     if (user) {
         user.score = (user.score || 0) + points;
     }
 }
 
+// Awards points to the signed-in user and confirms the activity.
+function awardPoints(points, message) {
+    if (!currentUser) {
+        return;
+    }
+    updateUserScore(currentUser.username, points);
+    alert(message);
+}
+
 // Signup function
 function signup(username, password) {
-    if (!users.find(u => u.username === username)) {
+    if (!findUser(username)) {
         users.push({ username, password, score: 0 });
         alert("Signup successful!");
         return true;
@@ -43,7 +56,7 @@ function login(username, password) {
 
 // Password recovery
 function recoverPassword(username) {
-    const user = users.find(u => u.username === username);
+    const user = findUser(username);
     if (user) {
         alert(`Your password is: ${user.password}`);
     } else {
@@ -53,18 +66,10 @@ function recoverPassword(username) {
 
 // Function to track mood and update score
 function trackMood(mood) {
-    const points = 1; // Points for mood tracking
-    if (currentUser) {
-        updateUserScore(currentUser.username, points);
-        alert("Mood tracked successfully!");
-    }
+    awardPoints(1, "Mood tracked successfully!");
 }
 
 // Function to save journal entry and update score
 function saveJournal(entry) {
-    const points = 2; // Points for journaling
-    if (currentUser) {
-        updateUserScore(currentUser.username, points);
-        alert("Journal entry saved!");
-    }
+    awardPoints(2, "Journal entry saved!");
 }
