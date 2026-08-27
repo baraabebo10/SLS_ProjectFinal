@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="stylesheet" href="style.css">
     <title>Sign Up</title>
     <style>
@@ -95,7 +97,7 @@
         <h2>Sign Up</h2>
         <form id="signUpForm">
             <input type="email" id="signUpEmail" placeholder="Email" required>
-            <input type="password" id="signUpPassword" placeholder="Password" required>
+            <input type="password" id="signUpPassword" placeholder="Password" minlength="8" autocomplete="new-password" required>
             <button type="submit">Sign Up</button>
             <div id="signUpMessage" class="success"></div>
         </form>
@@ -105,40 +107,25 @@
         <h2>Login</h2>
         <form id="loginForm">
             <input type="email" id="loginEmail" placeholder="Email" required>
-            <input type="password" id="loginPassword" placeholder="Password" required>
+            <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
             <button type="submit">Login</button>
             <div id="loginMessage" class="success"></div>
         </form>
     </main>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { createUserWithEmailAndPassword, signInWithEmailAndPassword, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { auth } from "./firebase-init.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCiPmGvyNPMg0DzKMWe6AHIFtwD6HJIXQU",
-            authDomain: "zen-quest-2.firebaseapp.com",
-            projectId: "zen-quest-2",
-            storageBucket: "zen-quest-2.appspot.com",
-            messagingSenderId: "140628347308",
-            appId: "1:140628347308:web:0caa0fc2446b9941485209",
-            measurementId: "G-JPLCY511FR"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        console.log('Firebase Initialized');
+        setPersistence(auth, browserSessionPersistence);
 
         function signUp(email, password) {
             createUserWithEmailAndPassword(auth, email, password)
-            .then((userCredential) => {
-                console.log('User signed up:', userCredential.user);
+            .then(() => {
                 document.getElementById('signUpMessage').textContent = 'Sign Up Successful!';
                 document.getElementById('signUpMessage').className = 'success';
             })
             .catch((error) => {
-                console.error('Error during sign up:', error);
-
                 let errorMessage = error.message.replace(/Firebase:\s*/i, '');
                 document.getElementById('signUpMessage').textContent = errorMessage;
                 document.getElementById('signUpMessage').className = 'error';
@@ -147,17 +134,12 @@
 
         function login(email, password) {
             signInWithEmailAndPassword(auth, email, password)
-                .then((userCredential) => {
-                    console.log('User logged in:', userCredential.user);
+                .then(() => {
                     document.getElementById('loginMessage').textContent = 'Login Successful!';
                     document.getElementById('loginMessage').className = 'success';
-
-                    localStorage.setItem('isLoggedIn', 'true');
                     window.location.href = 'index.html';
                 })
                 .catch((error) => {
-                    console.error('Error during login:', error);
-
                     let errorMessage = error.message.replace(/Firebase:\s*/i, '');
                     document.getElementById('loginMessage').textContent = errorMessage;
                     document.getElementById('loginMessage').className = 'error';
@@ -170,6 +152,12 @@
             e.preventDefault();
             const email = document.getElementById('signUpEmail').value;
             const password = document.getElementById('signUpPassword').value;
+            if (password.length < 8) {
+                const message = document.getElementById('signUpMessage');
+                message.textContent = 'Password must be at least 8 characters.';
+                message.className = 'error';
+                return;
+            }
             signUp(email, password);
         });
 
