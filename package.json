@@ -1,0 +1,17 @@
+{
+  "name": "sls_projectfinal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zen Quest health tracking static site",
+  "main": "script.js",
+  "scripts": {
+    "test": "jest",
+    "test:coverage": "jest --coverage"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "jsdom": "^24.1.3"
+  }
+}
