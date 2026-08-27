@@ -2,11 +2,17 @@ let users = [];
 let currentUser = null;
 
 // Load existing data from data.json
-fetch('data.json')
-    .then(response => response.json())
-    .then(data => {
-        users = data.users;
-    });
+function loadUsers() {
+    return fetch('data.json')
+        .then(response => response.json())
+        .then(data => {
+            users = data.users;
+        });
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.currentScript) {
+    loadUsers();
+}
 
 // Update user score
 function updateUserScore(username, points) {
@@ -67,4 +73,18 @@ function saveJournal(entry) {
         updateUserScore(currentUser.username, points);
         alert("Journal entry saved!");
     }
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        loadUsers,
+        updateUserScore,
+        signup,
+        login,
+        recoverPassword,
+        trackMood,
+        saveJournal,
+        getUsers: () => users,
+        getCurrentUser: () => currentUser
+    };
 }
