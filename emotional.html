@@ -157,6 +157,8 @@
                     journalEntries.push(entry);
                     journalLog.innerText = `Journal Entries: ${journalEntries.join(' - ')}`;
                     journalEntry.value = '';
+                } else {
+                    alert("Please enter a journal entry.");
                 }
             });
 

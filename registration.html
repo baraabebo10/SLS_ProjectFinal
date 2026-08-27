@@ -157,11 +157,23 @@
             signUpMessage.className = 'error';
             loginMessage.textContent = 'Authentication is unavailable. Please reload the page.';
             loginMessage.className = 'error';
-            signUpForm.querySelector('button[type="submit"]').disabled = true;
-            loginForm.querySelector('button[type="submit"]').disabled = true;
+            const signUpButton = signUpForm.querySelector('button[type="submit"]');
+            const loginButton = loginForm.querySelector('button[type="submit"]');
+            if (signUpButton) {
+                signUpButton.disabled = true;
+            }
+            if (loginButton) {
+                loginButton.disabled = true;
+            }
         }
 
         function signUp(email, password) {
+            if (!auth) {
+                signUpMessage.textContent = 'Authentication is unavailable. Please reload the page.';
+                signUpMessage.className = 'error';
+                return;
+            }
+
             createUserWithEmailAndPassword(auth, email, password)
             .then((userCredential) => {
                 console.log('User signed up:', userCredential.user);
@@ -178,6 +190,12 @@
         }
 
         function login(email, password) {
+            if (!auth) {
+                loginMessage.textContent = 'Authentication is unavailable. Please reload the page.';
+                loginMessage.className = 'error';
+                return;
+            }
+
             signInWithEmailAndPassword(auth, email, password)
                 .then((userCredential) => {
                     console.log('User logged in:', userCredential.user);

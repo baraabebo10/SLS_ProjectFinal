@@ -1,7 +1,15 @@
 let users = [];
 let currentUser = null;
 let usersLoaded = false;
-let usersLoadError = null;
+
+function reportLoadError(message, error) {
+    if (window.errorUtils && typeof window.errorUtils.reportError === 'function') {
+        window.errorUtils.reportError(message, error);
+    } else {
+        console.error(message, error);
+        alert(message);
+    }
+}
 
 // Load existing data from data.json
 fetch('data.json')
@@ -17,12 +25,10 @@ fetch('data.json')
         }
         users = data.users;
         usersLoaded = true;
-        usersLoadError = null;
     })
     .catch(error => {
         usersLoaded = false;
-        usersLoadError = error;
-        window.errorUtils.reportError('Could not load user data. Please reload the page.', error);
+        reportLoadError('Could not load user data. Please reload the page.', error);
     });
 
 function ensureUsersLoaded() {

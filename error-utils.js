@@ -50,8 +50,21 @@
     }
 
     function reportError(userMessage, error) {
-        console.error(userMessage, error);
-        showErrorBanner(userMessage);
+        try {
+            console.error(userMessage, error);
+        } catch (loggingError) {
+            return;
+        }
+
+        try {
+            showErrorBanner(userMessage);
+        } catch (bannerError) {
+            try {
+                console.error('Could not display error banner:', bannerError);
+            } catch (loggingError) {
+                return;
+            }
+        }
     }
 
     function requireElement(id) {
