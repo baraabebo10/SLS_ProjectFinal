@@ -3,31 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <script src="utils.js"></script>
     <title>Mental Health</title>
     <style>
+        :root {
+            --accent: #00796b;
+            --accent-dark: #004d40;
+            --page-bg: #e0f7fa;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background-color: #e0f7fa;
-            color: #333;
-            margin: 0;
-            padding: 0;
             text-align: center;
         }
 
         header {
-            background-color: #00796b;
-            color: white;
             padding: 1em;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         main {
+            background: none;
+            box-shadow: none;
             padding: 2em;
         }
 
         h2 {
+            border-bottom: none;
             margin-top: 1em;
-            color: #004d40;
+            color: var(--accent-dark);
         }
 
         .mood-selector {
@@ -41,14 +45,14 @@
         }
 
         select {
+            width: auto;
             padding: 0.5em;
-            border-radius: 5px;
-            border: 1px solid #4caf50; 
+            border: 1px solid #4caf50;
             transition: border-color 0.3s ease;
         }
 
         select:hover {
-            border-color: #00796b; 
+            border-color: var(--accent);
         }
 
         .log {
@@ -67,17 +71,13 @@
 
         .button {
             background-color: #4caf50;
-            color: white;
-            border: none;
             padding: 0.5em 1em;
             border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s ease, transform 0.3s ease;
             margin-top: 1em;
         }
 
         .button:hover {
-            background-color: #45a049; 
+            background-color: #45a049;
             transform: scale(1.05);
         }
 
@@ -103,7 +103,7 @@
 <body>
     <header>
         <h1>Mental Health</h1>
-        <a href="index.html" style="color: white; text-decoration: none;">Home</a>
+        <a href="index.html">Home</a>
     </header>
     <main>
         <h2>Mood Tracking</h2>
@@ -357,44 +357,33 @@
             ];
 
             function trackMood() {
-                const moodSelect = document.getElementById('mood-select');
-                const selectedMood = moodSelect.value;
-                const tipMessage = document.getElementById('tip-message');
-                
+                const selectedMood = readValue('mood-select');
+
                 if (selectedMood) {
-                    const randomTip = tips[selectedMood][Math.floor(Math.random() * tips[selectedMood].length)];
-                    tipMessage.innerText = randomTip;
-                    document.getElementById('mood-log').innerText = `You selected: ${selectedMood}`;
-                    document.getElementById('tips').style.display = 'block';
+                    showRandomItem('tip-message', tips[selectedMood]);
+                    setText('mood-log', `You selected: ${selectedMood}`);
+                    setDisplay('tips', 'block');
                 } else {
-                    document.getElementById('mood-log').innerText = '';
-                    tipMessage.innerText = '';
-                    document.getElementById('tips').style.display = 'none';
+                    setText('mood-log', '');
+                    setText('tip-message', '');
+                    setDisplay('tips', 'none');
                 }
             }
 
             function showRandomMindfulness() {
-                const randomMindfulness = mindfulnessExercises[Math.floor(Math.random() * mindfulnessExercises.length)];
-                document.getElementById('mindfulness-log').innerText = randomMindfulness;
-                document.getElementById('mindfulness-log').style.display = 'block';
+                showRandomItem('mindfulness-log', mindfulnessExercises, { show: true });
             }
 
             function showRandomMeditation() {
-                const randomMeditation = meditationExercises[Math.floor(Math.random() * meditationExercises.length)];
-                document.getElementById('meditation-log').innerText = randomMeditation;
-                document.getElementById('meditation-log').style.display = 'block';
+                showRandomItem('meditation-log', meditationExercises, { show: true });
             }
 
             function showRandomBreathing() {
-                const randomBreathing = breathingExercises[Math.floor(Math.random() * breathingExercises.length)];
-                document.getElementById('breathing-log').innerText = randomBreathing;
-                document.getElementById('breathing-log').style.display = 'block';
+                showRandomItem('breathing-log', breathingExercises, { show: true });
             }
 
             function showRandomStressRelief() {
-                const randomActivity = stressReliefActivities[Math.floor(Math.random() * stressReliefActivities.length)];
-                document.getElementById('stress-relief-log').innerText = randomActivity;
-                document.getElementById('stress-relief-log').style.display = 'block';
+                showRandomItem('stress-relief-log', stressReliefActivities, { show: true });
             }
         </script>
     </main>
