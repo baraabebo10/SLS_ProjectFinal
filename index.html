@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="error-utils.js"></script>
     <title>Health Tracker</title>
     <style>
         * {
@@ -84,15 +85,17 @@
         <p>Track your physical, mental, emotional, and social health.</p>
     </main>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const authButton = document.getElementById('authButton');
+        const { guard, readStoredValue, requireElement, writeStoredValue } = window.errorUtils;
 
-            let isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+        document.addEventListener('DOMContentLoaded', guard('initializing the authentication controls', () => {
+            const authButton = requireElement('authButton');
+
+            let isLoggedIn = readStoredValue('isLoggedIn') === 'true';
 
             function updateAuthButton() {
                 if (isLoggedIn) {
                     authButton.textContent = 'Log Out';
-                    authButton.href = '#'; 
+                    authButton.href = '#';
                 } else {
                     authButton.textContent = 'Register';
                     authButton.href = 'registration.html';
@@ -102,7 +105,10 @@
             authButton.addEventListener('click', (e) => {
                 if (isLoggedIn) {
                     e.preventDefault();
-                    localStorage.setItem('isLoggedIn', 'false');
+                    if (!writeStoredValue('isLoggedIn', 'false')) {
+                        alert("Logout could not be saved. Please try again.");
+                        return;
+                    }
                     isLoggedIn = false;
                     alert('Logged out successfully!');
                 } else {
@@ -112,7 +118,7 @@
             });
 
             updateAuthButton();
-        });
+        }));
     </script>
 </body>
 </html>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
+    <script src="error-utils.js"></script>
     <title>Emotional Health</title>
     <style>
         body {
@@ -90,6 +91,7 @@
         <button onclick="showRandomAffirmation()">Get Affirmation</button>
 
         <script>
+            const { guard, requireElement } = window.errorUtils;
             const journalEntries = [];
             const affirmations = [
                 "I am enough just as I am.",
@@ -147,19 +149,23 @@
                 "I am open to receive all the good life has to offer."
             ];
 
-            function saveJournal() {
-                const entry = document.getElementById('journal-entry').value.trim();
+            window.saveJournal = guard('saving your journal entry', function saveJournal() {
+                const journalEntry = requireElement('journal-entry');
+                const journalLog = requireElement('journal-log');
+                const entry = journalEntry.value.trim();
                 if (entry) {
                     journalEntries.push(entry);
-                    document.getElementById('journal-log').innerText = `Journal Entries: ${journalEntries.join(' - ')}`;
-                    document.getElementById('journal-entry').value = '';
+                    journalLog.innerText = `Journal Entries: ${journalEntries.join(' - ')}`;
+                    journalEntry.value = '';
+                } else {
+                    alert("Please enter a journal entry.");
                 }
-            }
+            });
 
-            function showRandomAffirmation() {
+            window.showRandomAffirmation = guard('showing a random affirmation', function showRandomAffirmation() {
                 const randomIndex = Math.floor(Math.random() * affirmations.length);
-                document.getElementById('affirmation').innerText = affirmations[randomIndex];
-            }
+                requireElement('affirmation').innerText = affirmations[randomIndex];
+            });
         </script>
     </main>
 </body>

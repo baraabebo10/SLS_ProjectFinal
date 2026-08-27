@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="error-utils.js"></script>
     <title>Physical Health</title>
     <style>
         body {
@@ -98,6 +99,7 @@
         <div id="sleep-recommendation" class="recommendation"></div>
 
         <script>
+            const { guard, requireElement } = window.errorUtils;
             const workouts = {
                 beginner: [
                     '30-minute walk',
@@ -305,26 +307,35 @@
                 ]
             };
 
-            function recommendWorkout() {
-                const level = document.getElementById('fitness-level').value;
+            window.recommendWorkout = guard('recommending a workout', function recommendWorkout() {
+                const level = requireElement('fitness-level').value;
                 const workoutList = workouts[level];
+                if (!Array.isArray(workoutList)) {
+                    throw new Error(`No workouts defined for fitness level "${level}"`);
+                }
                 const randomWorkout = workoutList[Math.floor(Math.random() * workoutList.length)];
-                document.getElementById('workout-recommendation').innerText = `Recommended Workout: ${randomWorkout}`;
-            }
+                requireElement('workout-recommendation').innerText = `Recommended Workout: ${randomWorkout}`;
+            });
 
-            function recommendNutrition() {
-                const goal = document.getElementById('nutrition-level').value;
+            window.recommendNutrition = guard('recommending a nutrition plan', function recommendNutrition() {
+                const goal = requireElement('nutrition-level').value;
                 const nutritionList = nutritionPlans[goal];
+                if (!Array.isArray(nutritionList)) {
+                    throw new Error(`No nutrition plans defined for goal "${goal}"`);
+                }
                 const randomNutrition = nutritionList[Math.floor(Math.random() * nutritionList.length)];
-                document.getElementById('nutrition-plan').innerText = `Recommended Nutrition Plan: ${randomNutrition}`;
-            }
+                requireElement('nutrition-plan').innerText = `Recommended Nutrition Plan: ${randomNutrition}`;
+            });
 
-            function recommendSleep() {
-                const quality = document.getElementById('sleep-quality').value;
+            window.recommendSleep = guard('recommending sleep improvement', function recommendSleep() {
+                const quality = requireElement('sleep-quality').value;
                 const tipsList = sleepTips[quality];
+                if (!Array.isArray(tipsList)) {
+                    throw new Error(`No sleep tips defined for quality "${quality}"`);
+                }
                 const randomTip = tipsList[Math.floor(Math.random() * tipsList.length)];
-                document.getElementById('sleep-recommendation').innerText = `Recommended Sleep Improvement: ${randomTip}`;
-            }
+                requireElement('sleep-recommendation').innerText = `Recommended Sleep Improvement: ${randomTip}`;
+            });
         </script>
     </main>
 </body>
