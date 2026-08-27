@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Health Tracker</title>
     <style>
         * {
@@ -83,36 +85,39 @@
         <h2>Welcome to Your Health App</h2>
         <p>Track your physical, mental, emotional, and social health.</p>
     </main>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const authButton = document.getElementById('authButton');
+    <script type="module">
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { auth } from "./firebase-init.js";
 
-            let isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+        const authButton = document.getElementById('authButton');
+        let isLoggedIn = false;
 
-            function updateAuthButton() {
-                if (isLoggedIn) {
-                    authButton.textContent = 'Log Out';
-                    authButton.href = '#'; 
-                } else {
-                    authButton.textContent = 'Register';
-                    authButton.href = 'registration.html';
-                }
+        function updateAuthButton() {
+            if (isLoggedIn) {
+                authButton.textContent = 'Log Out';
+                authButton.href = '#';
+            } else {
+                authButton.textContent = 'Register';
+                authButton.href = 'registration.html';
             }
+        }
 
-            authButton.addEventListener('click', (e) => {
-                if (isLoggedIn) {
-                    e.preventDefault();
-                    localStorage.setItem('isLoggedIn', 'false');
-                    isLoggedIn = false;
-                    alert('Logged out successfully!');
-                } else {
-                    window.location.href = 'registration.html';
-                }
-                updateAuthButton();
-            });
-
+        onAuthStateChanged(auth, (user) => {
+            isLoggedIn = Boolean(user);
             updateAuthButton();
         });
+
+        authButton.addEventListener('click', (e) => {
+            if (!isLoggedIn) {
+                return;
+            }
+            e.preventDefault();
+            signOut(auth).then(() => {
+                alert('Logged out successfully!');
+            });
+        });
+
+        updateAuthButton();
     </script>
 </body>
 </html>
