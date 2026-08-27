@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="error-utils.js"></script>
     <title>Mental Health</title>
     <style>
         body {
@@ -141,6 +142,7 @@
         </div>
 
         <script>
+            const { guard, requireElement } = window.errorUtils;
             const moods = [];
             const tips = {
                 sad: [
@@ -356,46 +358,56 @@
                 "Practice self-care by pampering yourself."
             ];
 
-            function trackMood() {
-                const moodSelect = document.getElementById('mood-select');
+            window.trackMood = guard('tracking your mood', function trackMood() {
+                const moodSelect = requireElement('mood-select');
                 const selectedMood = moodSelect.value;
-                const tipMessage = document.getElementById('tip-message');
+                const tipMessage = requireElement('tip-message');
+                const moodLog = requireElement('mood-log');
+                const tipsContainer = requireElement('tips');
                 
                 if (selectedMood) {
-                    const randomTip = tips[selectedMood][Math.floor(Math.random() * tips[selectedMood].length)];
+                    const moodTips = tips[selectedMood];
+                    if (!Array.isArray(moodTips)) {
+                        throw new Error(`No tips defined for mood "${selectedMood}"`);
+                    }
+                    const randomTip = moodTips[Math.floor(Math.random() * moodTips.length)];
                     tipMessage.innerText = randomTip;
-                    document.getElementById('mood-log').innerText = `You selected: ${selectedMood}`;
-                    document.getElementById('tips').style.display = 'block';
+                    moodLog.innerText = `You selected: ${selectedMood}`;
+                    tipsContainer.style.display = 'block';
                 } else {
-                    document.getElementById('mood-log').innerText = '';
+                    moodLog.innerText = '';
                     tipMessage.innerText = '';
-                    document.getElementById('tips').style.display = 'none';
+                    tipsContainer.style.display = 'none';
                 }
-            }
+            });
 
-            function showRandomMindfulness() {
+            window.showRandomMindfulness = guard('showing a random mindfulness exercise', function showRandomMindfulness() {
                 const randomMindfulness = mindfulnessExercises[Math.floor(Math.random() * mindfulnessExercises.length)];
-                document.getElementById('mindfulness-log').innerText = randomMindfulness;
-                document.getElementById('mindfulness-log').style.display = 'block';
-            }
+                const mindfulnessLog = requireElement('mindfulness-log');
+                mindfulnessLog.innerText = randomMindfulness;
+                mindfulnessLog.style.display = 'block';
+            });
 
-            function showRandomMeditation() {
+            window.showRandomMeditation = guard('showing a random guided meditation', function showRandomMeditation() {
                 const randomMeditation = meditationExercises[Math.floor(Math.random() * meditationExercises.length)];
-                document.getElementById('meditation-log').innerText = randomMeditation;
-                document.getElementById('meditation-log').style.display = 'block';
-            }
+                const meditationLog = requireElement('meditation-log');
+                meditationLog.innerText = randomMeditation;
+                meditationLog.style.display = 'block';
+            });
 
-            function showRandomBreathing() {
+            window.showRandomBreathing = guard('showing a random breathing exercise', function showRandomBreathing() {
                 const randomBreathing = breathingExercises[Math.floor(Math.random() * breathingExercises.length)];
-                document.getElementById('breathing-log').innerText = randomBreathing;
-                document.getElementById('breathing-log').style.display = 'block';
-            }
+                const breathingLog = requireElement('breathing-log');
+                breathingLog.innerText = randomBreathing;
+                breathingLog.style.display = 'block';
+            });
 
-            function showRandomStressRelief() {
+            window.showRandomStressRelief = guard('showing a random stress-relief activity', function showRandomStressRelief() {
                 const randomActivity = stressReliefActivities[Math.floor(Math.random() * stressReliefActivities.length)];
-                document.getElementById('stress-relief-log').innerText = randomActivity;
-                document.getElementById('stress-relief-log').style.display = 'block';
-            }
+                const stressReliefLog = requireElement('stress-relief-log');
+                stressReliefLog.innerText = randomActivity;
+                stressReliefLog.style.display = 'block';
+            });
         </script>
     </main>
 </body>

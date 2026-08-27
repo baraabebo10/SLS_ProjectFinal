@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
+    <script src="error-utils.js"></script>
     <title>Sign Up</title>
     <style>
         body {
@@ -115,6 +116,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
         import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
 
+        const { reportError, requireElement, writeStoredValue } = window.errorUtils;
         const firebaseConfig = {
             apiKey: "AIzaSyCiPmGvyNPMg0DzKMWe6AHIFtwD6HJIXQU",
             authDomain: "zen-quest-2.firebaseapp.com",
@@ -125,23 +127,53 @@
             measurementId: "G-JPLCY511FR"
         };
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        console.log('Firebase Initialized');
+        const signUpForm = requireElement('signUpForm');
+        const signUpEmail = requireElement('signUpEmail');
+        const signUpPassword = requireElement('signUpPassword');
+        const signUpMessage = requireElement('signUpMessage');
+        const loginForm = requireElement('loginForm');
+        const loginEmail = requireElement('loginEmail');
+        const loginPassword = requireElement('loginPassword');
+        const loginMessage = requireElement('loginMessage');
+        let auth = null;
+
+        function getErrorMessage(error) {
+            if (error && error.code) {
+                return String(error.code);
+            }
+            if (error && error.message) {
+                return String(error.message);
+            }
+            return String(error);
+        }
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            console.log('Firebase Initialized');
+        } catch (error) {
+            reportError('Firebase authentication is unavailable. Please reload the page.', error);
+            signUpMessage.textContent = 'Authentication is unavailable. Please reload the page.';
+            signUpMessage.className = 'error';
+            loginMessage.textContent = 'Authentication is unavailable. Please reload the page.';
+            loginMessage.className = 'error';
+            signUpForm.querySelector('button[type="submit"]').disabled = true;
+            loginForm.querySelector('button[type="submit"]').disabled = true;
+        }
 
         function signUp(email, password) {
             createUserWithEmailAndPassword(auth, email, password)
             .then((userCredential) => {
                 console.log('User signed up:', userCredential.user);
-                document.getElementById('signUpMessage').textContent = 'Sign Up Successful!';
-                document.getElementById('signUpMessage').className = 'success';
+                signUpMessage.textContent = 'Sign Up Successful!';
+                signUpMessage.className = 'success';
             })
             .catch((error) => {
                 console.error('Error during sign up:', error);
 
-                let errorMessage = error.message.replace(/Firebase:\s*/i, '');
-                document.getElementById('signUpMessage').textContent = errorMessage;
-                document.getElementById('signUpMessage').className = 'error';
+                let errorMessage = getErrorMessage(error).replace(/Firebase:\s*/i, '');
+                signUpMessage.textContent = errorMessage;
+                signUpMessage.className = 'error';
             });
         }
 
@@ -149,34 +181,34 @@
             signInWithEmailAndPassword(auth, email, password)
                 .then((userCredential) => {
                     console.log('User logged in:', userCredential.user);
-                    document.getElementById('loginMessage').textContent = 'Login Successful!';
-                    document.getElementById('loginMessage').className = 'success';
+                    loginMessage.textContent = 'Login Successful!';
+                    loginMessage.className = 'success';
 
-                    localStorage.setItem('isLoggedIn', 'true');
+                    if (!writeStoredValue('isLoggedIn', 'true')) {
+                        console.warn('Login succeeded, but the login state could not be saved.');
+                    }
                     window.location.href = 'index.html';
                 })
                 .catch((error) => {
                     console.error('Error during login:', error);
 
-                    let errorMessage = error.message.replace(/Firebase:\s*/i, '');
-                    document.getElementById('loginMessage').textContent = errorMessage;
-                    document.getElementById('loginMessage').className = 'error';
+                    let errorMessage = getErrorMessage(error).replace(/Firebase:\s*/i, '');
+                    loginMessage.textContent = errorMessage;
+                    loginMessage.className = 'error';
                 });
         }
 
-
-
-        document.getElementById('signUpForm').addEventListener('submit', (e) => {
+        signUpForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const email = document.getElementById('signUpEmail').value;
-            const password = document.getElementById('signUpPassword').value;
+            const email = signUpEmail.value;
+            const password = signUpPassword.value;
             signUp(email, password);
         });
 
-        document.getElementById('loginForm').addEventListener('submit', (e) => {
+        loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const email = document.getElementById('loginEmail').value;
-            const password = document.getElementById('loginPassword').value;
+            const email = loginEmail.value;
+            const password = loginPassword.value;
             login(email, password);
         });
     </script>
